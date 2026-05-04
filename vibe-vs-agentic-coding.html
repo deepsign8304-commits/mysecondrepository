@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe Coding vs. Agentives Coding</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Fraunces:ital,wght@0,300;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --border: #2a2a2a;
+    --vibe: #e8f550;
+    --vibe-dim: rgba(232, 245, 80, 0.12);
+    --agent: #50d5f5;
+    --agent-dim: rgba(80, 213, 245, 0.12);
+    --text: #f0ede6;
+    --muted: #888;
+    --accent: #ff6b35;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    padding: 60px 40px;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(232,245,80,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 80% 90%, rgba(80,213,245,0.06) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  header {
+    margin-bottom: 60px;
+    animation: fadeUp 0.7s ease both;
+  }
+
+  .label {
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 300;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--vibe);
+  }
+
+  h1 span {
+    color: var(--agent);
+  }
+
+  .subtitle {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-top: 10px;
+  }
+
+  /* Column headers */
+  .col-headers {
+    display: grid;
+    grid-template-columns: 220px 1fr 1fr;
+    gap: 2px;
+    margin-bottom: 2px;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+
+  .col-header {
+    padding: 18px 24px;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .col-header.vibe {
+    background: var(--vibe-dim);
+    border: 1px solid rgba(232,245,80,0.3);
+    color: var(--vibe);
+    border-radius: 4px 4px 0 0;
+  }
+
+  .col-header.agent {
+    background: var(--agent-dim);
+    border: 1px solid rgba(80,213,245,0.3);
+    color: var(--agent);
+    border-radius: 4px 4px 0 0;
+  }
+
+  .col-header:first-child {
+    background: transparent;
+    border: none;
+  }
+
+  .col-header .icon {
+    font-size: 20px;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  /* Table rows */
+  .table-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 220px 1fr 1fr;
+    gap: 2px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .row:nth-child(1)  { animation-delay: 0.15s; }
+  .row:nth-child(2)  { animation-delay: 0.20s; }
+  .row:nth-child(3)  { animation-delay: 0.25s; }
+  .row:nth-child(4)  { animation-delay: 0.30s; }
+  .row:nth-child(5)  { animation-delay: 0.35s; }
+  .row:nth-child(6)  { animation-delay: 0.40s; }
+  .row:nth-child(7)  { animation-delay: 0.45s; }
+  .row:nth-child(8)  { animation-delay: 0.50s; }
+  .row:nth-child(9)  { animation-delay: 0.55s; }
+  .row:nth-child(10) { animation-delay: 0.60s; }
+  .row:nth-child(11) { animation-delay: 0.65s; }
+
+  .row:hover .criterion,
+  .row:hover .cell { filter: brightness(1.2); }
+
+  .criterion {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: filter 0.2s;
+  }
+
+  .criterion .crit-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  .criterion .crit-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .cell {
+    padding: 18px 24px;
+    font-size: 12px;
+    line-height: 1.7;
+    transition: filter 0.2s;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .cell.vibe {
+    background: var(--vibe-dim);
+    border: 1px solid rgba(232,245,80,0.15);
+    color: #d4e060;
+  }
+
+  .cell.agent {
+    background: var(--agent-dim);
+    border: 1px solid rgba(80,213,245,0.15);
+    color: #70c8e0;
+  }
+
+  .cell .main {
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  .cell .detail {
+    font-size: 11px;
+    opacity: 0.7;
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+  }
+
+  /* Rating bars */
+  .rating {
+    display: flex;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .rating .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    opacity: 0.3;
+  }
+
+  .rating .dot.on { opacity: 1; }
+
+  .cell.vibe .dot.on { background: var(--vibe); border-color: var(--vibe); }
+  .cell.agent .dot.on { background: var(--agent); border-color: var(--agent); }
+
+  /* Footer */
+  footer {
+    margin-top: 50px;
+    padding-top: 30px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    animation: fadeUp 0.7s 0.7s ease both;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .legend {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Last row rounded corners */
+  .row:last-child .criterion { border-radius: 0 0 4px 4px; }
+  .row:last-child .cell.vibe { border-radius: 0 0 4px 4px; }
+  .row:last-child .cell.agent { border-radius: 0 0 4px 4px; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <div class="label">// Vergleichsanalyse · 2025</div>
+    <h1><em>Vibe</em> Coding<br>vs. <span>Agentives</span> Coding</h1>
+    <div class="subtitle">Eine strukturierte Gegenüberstellung beider Ansätze nach zentralen Kriterien</div>
+  </header>
+
+  <div class="col-headers">
+    <div class="col-header"></div>
+    <div class="col-header vibe">
+      <span class="icon">🎸</span>
+      Vibe Coding
+    </div>
+    <div class="col-header agent">
+      <span class="icon">🤖</span>
+      Agentives Coding
+    </div>
+  </div>
+
+  <div class="table-body">
+
+    <!-- 1 Definition -->
+    <div class="row">
+      <div class="criterion">
+        <div class="crit-label">01</div>
+        <div class="crit-name">Definition & Grundidee</div>
+      </div>
+      <div class="cell vibe">
+        <div class="main">Intuitionsgesteuertes Entwickeln</div>
+        <div class="detail">KI übernimmt Umsetzung, Mensch gibt kreative Impulse durch natürliche Sprache</div>
+      </div>
+      <div class="cell agent">
+        <div class="main">Autonomes, zielorientiertes Handeln</div>
+        <div class="detail">KI-Agent plant, entscheidet und führt mehrstufige Aufgaben eigenständig aus</div>
+      </div>
+    </div>
+
+    <!-- 2 Nutzerrolle -->
+    <div class="row">
+      <div class="criterion">
+        <div class="crit-label">02</div>
+        <div class="crit-name">Rolle des Menschen</div>
+      </div>
+      <div class="cell vibe">
+        <div class="main">Kreativer Dirigent</div>
+        <div class="detail">Gibt Richtung vor, überprüft Output, iteriert durch Feedback</div>
+        <div class="rating">
+          <div class="dot on"></div><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+      </div>
+      <div class="cell agent">
+        <div class="main">Auftraggeber & Supervisor</div>
+        <div class="detail">Definiert Ziel, überwacht Fortschritt, greift bei Abweichungen ein</div>
+        <div class="rating">
+          <div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 Autonomie KI -->
+    <div class="row">
+      <div class="criterion">
+        <div class="crit-label">03</div>
+        <div class="crit-name">Autonomiegrad der KI</div>
+      </div>
+      <div class="cell vibe">
+        <div class="main">Mittel</div>
+        <div class="detail">KI generiert Code-Blöcke, Mensch leitet jeden Schritt aktiv</div>
+        <div class="rating">
+          <div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+      </div>
+      <div class="cell agent">
+        <div class="main">Hoch bis sehr hoch</div>
+        <div class="detail">Agent wählt Tools, plant Teilschritte, iteriert ohne ständige Rückfragen</div>
+        <div class="rating">
+          <div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 Zielgruppe -->
+    <div class="row">
+      <div class="criterion">
+        <div class="crit-label">04</div>
+        <div class="crit-name">Zielgruppe</div>
+      </div>
+      <div class="cell vibe">
+        <div class="main">Nicht-Entwickler & Kreative</div>
+        <div class="detail">Ideal für Prototypen, MVPs, Hobby-Projekte ohne Programmierkenntnisse</div>
+      </div>
+      <div class="cell agent">
+        <div class="main">Entwickler & Teams</div>
+        <div class="detail">Für komplexe Workflows, die tiefes technisches Verständnis erfordern</div>
+      </div>
+    </div>
+
+    <!-- 5 Komplexität -->
+    <div class="row">
+      <div class="criterion">
+        <div class="crit-label">05</div>
+        <div class="crit-name">Aufgabenkomplexität</div>
+      </div>
+      <div class="cell vibe">
+        <div class="main">Niedrig bis mittel</div>
+        <div class="detail">Einzelne Features, UI-Komponenten, einfache Skripte</div>
+        <div class="rating">
+          <div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+      </div>
+      <div class="cell agent">
+        <div class="main">Mittel bis sehr hoch</div>
+        <div class="detail">End-to-end Entwicklung, multi-step Pipelines, verteilte Systeme</div>
+        <div class="rating">
+          <div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 Kontrolle & Nachvollziehbarkeit -->
+    <div class="row">
+      <div class="criterion">
+        <div class="crit-label">06</div>
+        <div class="crit-name">Kontrolle & Transparenz</div>
+      </div>
+      <div class="cell vibe">
+        <div class="main">Hoch — direktes Feedback</div>
+        <div class="detail">Jeder generierte Chunk ist sofort sichtbar und prüfbar</div>
+      </div>
+      <div class="cell agent">
+        <div class="main">Niedriger — Black-Box-Risiko</div>
+        <div class="detail">Viele Zwischenschritte ablaufen ohne explizite Genehmigung</div>
+      </div>
+    </div>
+
+    <!-- 7 Qualitätssicherung -->
+    <div class="row">
+      <div class="criterion">
+        <div class="crit-label">07</div>
+        <div class="crit-name">Codequalität & Testing</div>
+      </div>
+      <div class="cell vibe">
+        <div class="main">Variabel, manuell geprüft</div>
+        <div class="detail">Qualität hängt stark von Prompting-Skill ab; Tests meist manuell</div>
+      </div>
+      <div class="cell agent">
+        <div class="main">Strukturierter, automatisierbar</div>
+        <div class="detail">Agent kann selbst Tests schreiben, Coverage prüfen, Bugs beheben</div>
+      </div>
+    </div>
+
+    <!-- 8 Tools & Ökosystem -->
+    <div class="row">
+      <div class="criterion">
+        <div class="crit-label">08</div>
+        <div class="crit-name">Tools & Ökosystem</div>
+      </div>
+      <div class="cell vibe">
+        <div class="main">Cursor, Lovable, Bolt, v0</div>
+        <div class="detail">Chat-basierte IDEs; direkte Code-Generierung per Prompt</div>
+      </div>
+      <div class="cell agent">
+        <div class="main">Claude Code, Devin, Copilot Workspace</div>
+        <div class="detail">Agentenframeworks mit Tool-Use, Codebase-Zugriff, Terminal-Kontrolle</div>
+      </div>
+    </div>
+
+    <!-- 9 Risiken -->
+    <div class="row">
+      <div class="criterion">
+        <div class="crit-label">09</div>
+        <div class="crit-name">Typische Risiken</div>
+      </div>
+      <div class="cell vibe">
+        <div class="main">Technische Schulden, Inkonsistenz</div>
+        <div class="detail">Kein Architekturüberblick; Copy-Paste-Code ohne Kontext</div>
+      </div>
+      <div class="cell agent">
+        <div class="main">Kontrollverlust, ungewollte Aktionen</div>
+        <div class="detail">Agent kann Dateien überschreiben, externe Calls machen, falsch priorisieren</div>
+      </div>
+    </div>
+
+    <!-- 10 Lernkurve -->
+    <div class="row">
+      <div class="criterion">
+        <div class="crit-label">10</div>
+        <div class="crit-name">Lernkurve & Einstieg</div>
+      </div>
+      <div class="cell vibe">
+        <div class="main">Sehr niedrig</div>
+        <div class="detail">Sofortiger Einstieg — keine technischen Vorkenntnisse nötig</div>
+        <div class="rating">
+          <div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+      </div>
+      <div class="cell agent">
+        <div class="main">Mittel bis hoch</div>
+        <div class="detail">Verständnis von Agenten-Prompting, Tool-Use und Safety-Grenzen nötig</div>
+        <div class="rating">
+          <div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 11 Einsatzszenarien -->
+    <div class="row">
+      <div class="criterion">
+        <div class="crit-label">11</div>
+        <div class="crit-name">Ideale Anwendungsszenarien</div>
+      </div>
+      <div class="cell vibe">
+        <div class="main">Rapid Prototyping, Demos, MVPs</div>
+        <div class="detail">Landing Pages, Tools für interne Teams, kreative Experimente</div>
+      </div>
+      <div class="cell agent">
+        <div class="main">Produktionscode, Refactoring, DevOps</div>
+        <div class="detail">Grosse Codebasen migrieren, CI/CD-Pipelines aufbauen, Tech-Debt abbauen</div>
+      </div>
+    </div>
+
+  </div><!-- /table-body -->
+
+  <footer>
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-dot" style="background: var(--vibe)"></div>
+        <span>Vibe Coding</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background: var(--agent)"></div>
+        <span>Agentives Coding</span>
+      </div>
+      <div class="legend-item">
+        <span>● Intensität (1–5)</span>
+      </div>
+    </div>
+    <div>Erstellt mit Claude · 2025</div>
+  </footer>
+
+</div>
+</body>
+</html>
